@@ -1,19 +1,18 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
+---------------------------------------------------------------------------
+-- BazLoot: where its settings open from (BazLib's launcher): a minimap
+-- button, the addon compartment menu, or off.
+---------------------------------------------------------------------------
 local _, private = ...
 local host = BazLoot
 host.launcher = private.BazLauncher:Create({
     name = "BazLoot", icon = "Interface\\Icons\\INV_Misc_Bag_10",
+    version = function() return host.version end,
     store = function() return BazLootDB end,
-    show = function() host:RegisterMinimapEntry(); host:ShowMinimapButton() end,
-    hide = function() host:HideMinimapButton() end,
-    click = function() host:ShowOptions() end,
+    click = function(button)
+        if button == "RightButton" then host:Preview() else host:ShowOptions() end
+    end,
+    hints = { "Click for settings", "Right-click for sample popups" },
 })
-host.settingsSpec.sections.minimap = { label = "Launcher", order = 5 }
-table.insert(host.settingsSpec.entries, { key = "launcherMode", label = "Settings launcher",
-    section = "minimap", order = 0, type = "select", values = host.launcher.values,
-    sorting = { "minimap", "compartment", "off" },
-    desc = host.launcher.description,
-    get = function() return host.launcher:GetMode() end,
-    set = function(_, value) host.launcher:SetMode(value) end,
-})
+host.launcher:AddToSettings(host.settingsSpec)
 host:OnInitialize(function() host.launcher:Initialize() end)

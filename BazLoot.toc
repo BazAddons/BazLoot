@@ -30,6 +30,5 @@ Quest/Rewards.lua
 Preview.lua
 Settings.lua
 Options.lua
-MinimapButton.lua
 Launcher.lua
 UserGuide.lua
