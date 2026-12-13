@@ -1,6 +1,6 @@
 ## Interface: 16001, 120105
 ## Title: BazLoot
-## Notes: Beautiful animated loot popups for items, money and currency, with deep customization. Part of the Baz Suite.
+## Notes: Beautiful animated loot popups for items, money and currency, with deep customization.
 ## Author: Baz4k
 ## Version: 001
 ## X-License: GPL-2.0-or-later

@@ -190,9 +190,6 @@ function host:Initialize()
     for _, callback in ipairs(loginCallbacks) do callback() end
     loginCallbacks = {}
 
-    if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("BazLootNotifier") then
-        self:Print("BazLootNotifier is also enabled. BazLoot replaces it - disable it to avoid two sets of loot popups.")
-    end
 end
 
 function host:IsReady() return initialized end

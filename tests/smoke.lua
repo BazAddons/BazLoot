@@ -249,7 +249,7 @@ TestAdvance(0.5)
 check(c.state == "near", "brightens in reach")
 TestSoft.cursor = "Interface\\Cursor\\UnableGatherHerbs"
 TestAdvance(0.3)
-check(c.state == "unable", "grey when unable")
+check(c.state == "unable", "gray when unable")
 TestSoft.cursor = "Interface\\Cursor\\Interact"
 TestAdvance(2)
 check(not c:IsActive(), "plain objects do not sparkle")

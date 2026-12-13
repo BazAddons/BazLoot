@@ -26,15 +26,9 @@ local PAGES = {
       intro = "Sounds for the finds worth hearing about. Sounds registered by other addons through LibSharedMedia appear in every list." },
 }
 
--- The shared builder carries the common option fields. Ordering for
--- drop-downs lives on our entries, so copy it across.
-local function WithSorting(options)
-    local byKey = {}
-    for _, entry in ipairs(host.settingsSpec.entries) do byKey[entry.key] = entry end
-    for key, widget in pairs(options.args or {}) do
-        local entry = byKey[key]
-        if entry and entry.sorting then widget.sorting = entry.sorting end
-    end
+-- The World page's line saying whether the game's Interact key is on,
+-- read fresh each time the page is built.
+local function WithInteractStatus(options)
     local status = options.args and options.args.interactStatus
     if status then
         status.name = host.World:InteractKeyOn()
@@ -52,7 +46,7 @@ function host:RegisterBlizzardSettings()
     for index, page in ipairs(PAGES) do
         local key = self.name .. "-" .. page.key
         self:RegisterOptionsTable(key, function()
-            return WithSorting(self:BuildOptionsTableFromSpec(self.name, {
+            return WithInteractStatus(self:BuildOptionsTableFromSpec(self.name, {
                 name = page.key, only = page.sections, headers = true, intro = page.intro,
             }))
         end)

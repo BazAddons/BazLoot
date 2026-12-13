@@ -12,10 +12,10 @@ function TestAdvance(seconds)
         t = t + step
         for i = #timers, 1, -1 do
             local timer = timers[i]
-            if not timer.cancelled and now >= timer.at then
+            if not timer.canceled and now >= timer.at then
                 table.remove(timers, i)
                 timer.fn()
-            elseif timer.cancelled then
+            elseif timer.canceled then
                 table.remove(timers, i)
             end
         end
@@ -138,7 +138,7 @@ C_Timer = {}
 function C_Timer.After(delay, fn) timers[#timers + 1] = { at = now + delay, fn = fn } end
 function C_Timer.NewTimer(delay, fn)
     local timer = { at = now + delay, fn = fn }
-    function timer:Cancel() self.cancelled = true end
+    function timer:Cancel() self.canceled = true end
     timers[#timers + 1] = timer
     return timer
 end

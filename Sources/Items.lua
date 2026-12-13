@@ -165,7 +165,7 @@ local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemI
 local GetItemCount = (C_Item and C_Item.GetItemCount) or _G.GetItemCount
 local GetDetailedItemLevelInfo = (C_Item and C_Item.GetDetailedItemLevelInfo) or _G.GetDetailedItemLevelInfo
 
-local EQUIPPABLE = { [2] = true, [4] = true } -- weapons, armour
+local EQUIPPABLE = { [2] = true, [4] = true } -- weapons, armor
 local QUEST_CLASS = 12
 
 local function DetailFor(entry, info)

@@ -113,7 +113,7 @@ end
 
 function Cluster:SetColor(r, g, b) self.r, self.g, self.b = r, g, b end
 
--- far: dim, out of reach. near: bright, gather now. unable: grey.
+-- far: dim, out of reach. near: bright, gather now. unable: gray.
 function Cluster:SetState(state)
     if state == "near" and self.state ~= "near" and Setting("sparkleBurst") then self.burstT = 0 end
     self.state = state

@@ -175,9 +175,9 @@ Add("interaction", "clickToDismiss", "Left-click dismisses a popup", "toggle", f
 
 Section("look", "Style", 10)
 Add("look", "style", "Popup style", "select", "forever", {
-    values = { glass = "Glass", baz = "Baz Suite panel", ribbon = "Quality ribbon", minimal = "Minimal (no background)", forever = "Forever", bazSkin = "BazSkin" },
+    values = { glass = "Glass", baz = "Dark panel", ribbon = "Quality ribbon", minimal = "Minimal (no background)", forever = "Forever", bazSkin = "BazSkin" },
     sorting = { "forever", "bazSkin", "glass", "baz", "ribbon", "minimal" },
-    desc = "Forever: Forever's own copper window trim, action-button icon and type, as if the game shipped it. BazSkin: the same, with the suite's own slim copper border, the one BazBars draws around its bars. Glass: a soft gradient with a light top edge. Baz Suite panel: the flat dark panel the rest of the suite wears. Quality ribbon: a wash of the item's color fading to clear. Minimal: icon and text only.",
+    desc = "Forever: Forever's own copper window trim, action-button icon and type, as if the game shipped it. BazSkin: the same, with a slim copper border instead of the window trim. Glass: a soft gradient with a light top edge. Dark panel: a flat dark panel. Quality ribbon: a wash of the item's color fading to clear. Minimal: icon and text only.",
 })
 do
     local values, sorting = {}, {}
@@ -197,9 +197,9 @@ end
 Add("look", "bgOpacity", "Background opacity", "slider", 0.55, { min = 0, max = 1, step = 0.05, format = "percent",
     disabled = function() return host:Get("style") == "minimal" end })
 Add("look", "edgeColor", "Border", "select", "quality", {
-    values = { quality = "Item quality color", gold = "Suite gold", none = "No border" }, sorting = { "quality", "gold", "none" },
+    values = { quality = "Item quality color", gold = "Gold", none = "No border" }, sorting = { "quality", "gold", "none" },
     disabled = function() local s = host:Get("style") return s == "minimal" or s == "ribbon" or s == "forever" or s == "bazSkin" end,
-    desc = "Used by the Glass and Baz Suite panel styles.",
+    desc = "Used by the Glass and Dark panel styles.",
 })
 local function NotForever() local s = host:Get("style") return s == "forever" or s == "bazSkin" end
 Add("look", "accentBar", "Quality stripe on the edge", "toggle", true, { disabled = NotForever })
@@ -228,7 +228,7 @@ Section("text", "Text", 20)
 Add("text", "fontFace", "Font", "select", "baz", {
     values = function()
         local values = { game = "Game default" }
-        for _, face in ipairs(host.Theme.FontFaces()) do values[face.key] = face.key == "baz" and "DorisPP (Baz Suite)" or face.label end
+        for _, face in ipairs(host.Theme.FontFaces()) do values[face.key] = face.key == "baz" and "DorisPP" or face.label end
         return values
     end,
     desc = "Fonts are checked against this client's language; characters a face cannot draw fall back to one that can.",
@@ -458,7 +458,7 @@ Add("worldLook", "sparkleHalo", "Soft glow behind the glints", "toggle", true, {
 Section("worldState", "Sparkle states", 63)
 Add("worldState", "sparkleDimFar", "Dim while out of reach", "toggle", true, { disabled = NoWorld })
 Add("worldState", "sparkleBurst", "Flare when it comes into reach", "toggle", true, { disabled = NoWorld })
-Add("worldState", "sparkleGreyUnable", "Grey when you can't gather it", "toggle", true, { disabled = NoWorld,
+Add("worldState", "sparkleGreyUnable", "Gray when you can't gather it", "toggle", true, { disabled = NoWorld,
     desc = "For example a herb or vein above your skill." })
 
 ---------------------------------------------------------------------------

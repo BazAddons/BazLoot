@@ -263,7 +263,7 @@ local function Layout(f)
     f.hover:SetPoint("TOPLEFT", lit, -lit)
     f.hover:SetPoint("BOTTOMRIGHT", -lit, lit)
 
-    -- Everything is placed from the frame's centre line, so it stays centred.
+    -- Everything is placed from the frame's center line, so it stays centered.
     local top = band * 0.5 + 12
     f.title:ClearAllPoints()
     f.title:SetPoint("TOP", f, "TOP", 0, -top)

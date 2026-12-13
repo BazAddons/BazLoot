@@ -56,7 +56,7 @@ Skin.STATUSBAR = "Interface\\TargetingFrame\\UI-StatusBar"
 ---------------------------------------------------------------------------
 -- The border
 --
--- Bands of solid colour, no art: a dark line against the fill, one pixel
+-- Bands of solid color, no art: a dark line against the fill, one pixel
 -- of gold, and two pixels of near-black outside it. The gold does all the
 -- work and can only do it with dark on both sides. Innermost first. The
 -- corners are cut at 45 degrees.
@@ -142,7 +142,7 @@ end
 -- and a see-through background shows nothing stacked underneath it.
 --   opts.scale      thickness multiplier (default 1)
 --   opts.fillAlpha  how solid the fill is, 0 for none (default 0.97)
---   opts.fill       fill colour (default Skin.FILL)
+--   opts.fill       fill color (default Skin.FILL)
 --   opts.chamfer    corner cut in pixels before scaling (default 6, 0 square)
 function Skin.CreateBorder(parent, opts)
     opts = opts or {}
