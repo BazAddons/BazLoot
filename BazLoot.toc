@@ -1,0 +1,34 @@
+## Interface: 16001, 120105
+## Title: BazLoot
+## Notes: Beautiful animated loot popups for items, money and currency, with deep customization. Part of the Baz Suite.
+## Author: Baz4k
+## Version: 001
+## X-License: GPL-2.0-or-later
+## X-Copyright: Copyright (C) 2026 Baz Studios LLC
+## X-Website: https://github.com/BazAddons/BazLoot
+## Category: Loot
+## SavedVariables: BazLootDB
+## OptionalDeps: LibSharedMedia-3.0, Baganator
+## IconTexture: Interface\Icons\INV_Misc_Bag_10
+
+Libs/BazSettings.lua
+Libs/BazLauncher.lua
+Core.lua
+Media.lua
+Toasts/Toast.lua
+Toasts/Stack.lua
+Sources/Items.lua
+Sources/Money.lua
+Sources/Currency.lua
+Loot/Pickup.lua
+LootWindow.lua
+World/Sparkles.lua
+Bags/Junk.lua
+Bags/Swap.lua
+Quest/Rewards.lua
+Preview.lua
+Settings.lua
+Options.lua
+MinimapButton.lua
+Launcher.lua
+UserGuide.lua

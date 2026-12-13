@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="BAZLOOT_SWAP" header="BAZLOOT" category="ADDONS">
+        if BazLoot and BazLoot.Swap then BazLoot.Swap:Do() end
+    </Binding>
+</Bindings>

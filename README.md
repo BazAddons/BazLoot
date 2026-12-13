@@ -1,0 +1,26 @@
+# BazLoot
+
+Beautiful, animated loot popups for World of Warcraft: Forever, with Retail supported too. Part of the Baz Suite, and the replacement for BazLootNotifier.
+
+## Features
+
+- Popups for items you loot, items your group loots, money (looted, sold, mail, quest rewards, trades) and currencies.
+- Styles: Glass, Baz Suite panel, Quality ribbon, Minimal. Tint, opacity, quality borders, accent stripe, drop shadow, countdown bar.
+- Motion: slide, rise, drop, pop, zoom or fade in; smooth, springy, elastic or bouncy; fade, slide, shrink or float away.
+- Effects by rarity: pulsing glow, sweeping shine, sparkles, arrival flash.
+- Repeats merge into one popup with a count bump. Hover pauses, Shift-click links, Ctrl-click previews, right-click dismisses.
+- Detailed filters, never/always lists, combat handling and sounds by rarity.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `/bl` | Open settings |
+| `/bl test` | Sample popups (`epic`, `legendary` for one) |
+| `/bl unlock` / `/bl lock` | Show or hide the anchor to move popups |
+| `/bl reset` | Default position |
+| `/bl clear` | Dismiss every popup |
+
+## Development
+
+`python tests/run.py` compiles every file as Lua 5.1 and runs a smoke test against a stubbed client (needs `pip install lupa`).
