@@ -20,65 +20,40 @@ local function Setting(key) return host:Get(key) end
 -- Anchor
 ---------------------------------------------------------------------------
 
+-- BazLib's movable marker: a box saying what it is while unlocked, and
+-- the spot the toasts stack from.
 function Stack:CreateAnchor()
-    local anchor = CreateFrame("Frame", "BazLootAnchor", UIParent)
-    anchor:SetFrameStrata("HIGH")
-    anchor:SetMovable(true)
-    anchor:SetClampedToScreen(true)
-    anchor:RegisterForDrag("LeftButton")
-    anchor:SetScript("OnDragStart", function(frame) frame:StartMoving() end)
-    anchor:SetScript("OnDragStop", function(frame)
-        frame:StopMovingOrSizing()
-        local point, _, relativePoint, x, y = frame:GetPoint(1)
-        host:Set("position", { point = point, relativePoint = relativePoint, x = x, y = y })
-    end)
-    anchor:SetScript("OnMouseUp", function(_, button)
-        if button == "RightButton" then host:Set("locked", true) end
-    end)
-
-    local box = CreateFrame("Frame", nil, anchor)
-    box:SetAllPoints()
-    host.Theme.ApplyFlatPanel(box, { 0.04, 0.035, 0.03, 0.85 }, { 1, 0.82, 0, 0.9 })
-    box.title = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    box.title:SetPoint("CENTER", 0, 7)
-    box.title:SetText("BazLoot")
-    box.hint = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    box.hint:SetPoint("TOP", box.title, "BOTTOM", 0, -3)
-    box.hint:SetText("Drag to move  ·  Right-click to lock")
-    box.arrow = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    anchor.box = box
-
+    local anchor = host:CreateMarker({
+        name = "BazLootAnchor",
+        title = "BazLoot",
+        onApply = function(frame) self:Fit(frame) end,
+    })
+    anchor.box.arrow = anchor.box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     self.anchor = anchor
     self.container = anchor
     anchor:SetScript("OnUpdate", function(_, elapsed) self:Glide(elapsed) end)
 end
 
-function Stack:ApplyAnchor()
-    local anchor = self.anchor
-    local pos = Setting("position")
-    anchor:ClearAllPoints()
-    anchor:SetPoint(pos.point or "LEFT", UIParent, pos.relativePoint or pos.point or "LEFT", pos.x or 0, pos.y or 0)
+-- Sized like a toast, with a note on which way they stack.
+function Stack:Fit(anchor)
     -- 100% is the size BazLoot was tuned at: 85% of the frame's natural size.
     anchor:SetScale(Setting("scale") * 0.85)
     anchor:SetSize(Setting("width"), Setting("iconSize") + 12)
-
-    local unlocked = not Setting("locked")
-    anchor:EnableMouse(unlocked)
-    anchor.box:SetShown(unlocked)
-    anchor.box.arrow:ClearAllPoints()
+    local arrow = anchor.box.arrow
+    if not arrow then return end
+    arrow:ClearAllPoints()
     if Setting("growth") == "down" then
-        anchor.box.arrow:SetPoint("TOP", anchor.box, "BOTTOM", 0, -2)
-        anchor.box.arrow:SetText("toasts stack downward")
+        arrow:SetPoint("TOP", anchor.box, "BOTTOM", 0, -2)
+        arrow:SetText("toasts stack downward")
     else
-        anchor.box.arrow:SetPoint("BOTTOM", anchor.box, "TOP", 0, 2)
-        anchor.box.arrow:SetText("toasts stack upward")
+        arrow:SetPoint("BOTTOM", anchor.box, "TOP", 0, 2)
+        arrow:SetText("toasts stack upward")
     end
     self:Layout(true)
 end
 
-function Stack:ResetPosition()
-    host:Set("position", host.Copy(host.defaults.position))
-end
+function Stack:ApplyAnchor() self.anchor:Apply() end
+function Stack:ResetPosition() self.anchor:Reset() end
 
 ---------------------------------------------------------------------------
 -- Layout

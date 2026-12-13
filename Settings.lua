@@ -9,30 +9,7 @@
 local host = BazLoot
 local Media = host.Media
 
-local spec = { sections = {}, entries = {} }
-host.settingsSpec = spec
-
-local function Section(key, label, order) spec.sections[key] = { label = label, order = order } end
-
-local order = 0
-local function Add(section, key, label, kind, default, extra)
-    order = order + 1
-    local entry = extra or {}
-    entry.key, entry.label, entry.type, entry.section, entry.order = key, label, kind, section, order
-    if default ~= nil then
-        host.defaults[key] = default
-        entry.get = entry.get or function() return host:Get(key) end
-        entry.set = entry.set or function(_, value) host:Set(key, value) end
-    end
-    spec.entries[#spec.entries + 1] = entry
-    return entry
-end
-
-local function Button(section, key, label, func, extra)
-    local entry = extra or {}
-    entry.func = func
-    return Add(section, key, label, "execute", nil, entry)
-end
+local Section, Add, Button = host:NewSettingsSpec()
 
 local function Off(key) return function() return not host:Get(key) end end
 
@@ -226,16 +203,12 @@ Add("icon", "countStyle", "Show the count", "select", "right", {
 
 Section("text", "Text", 20)
 Add("text", "fontFace", "Font", "select", "baz", {
-    values = function()
-        local values = { game = "Game default" }
-        for _, face in ipairs(host.Theme.FontFaces()) do values[face.key] = face.key == "baz" and "DorisPP" or face.label end
-        return values
-    end,
+    values = function() return host:FontChoices() end,
     desc = "Fonts are checked against this client's language; characters a face cannot draw fall back to one that can.",
 })
 Add("text", "nameSize", "Name size", "slider", 13, { min = 9, max = 20, step = 1 })
 Add("text", "detailSize", "Detail size", "slider", 11, { min = 8, max = 16, step = 1 })
-Add("text", "fontOutline", "Outline", "select", "", { values = Media.OUTLINES, sorting = { "", "OUTLINE", "THICKOUTLINE" } })
+Add("text", "fontOutline", "Outline", "select", "", { values = Media.OUTLINES, sorting = Media.OUTLINE_ORDER })
 Add("text", "textShadow", "Text shadow", "toggle", true)
 
 Section("details", "Details line", 21)
@@ -471,4 +444,3 @@ Button("reset", "resetAll", "Reset all BazLoot settings", function() host:ResetS
 })
 
 host.defaults.fontFace = host.defaults.fontFace or "baz"
-host:RegisterSettingsSpec(host.name, spec)

@@ -6,6 +6,7 @@
 -- client before trusting it, because Forever and Retail ship different art
 -- and a texture path that does not exist fails silently in-game.
 ---------------------------------------------------------------------------
+local _, private = ...
 local host = BazLoot
 local Media = {}
 host.Media = Media
@@ -186,7 +187,8 @@ end
 -- Fonts
 ---------------------------------------------------------------------------
 
-Media.OUTLINES = { [""] = "None", OUTLINE = "Outline", THICKOUTLINE = "Thick outline" }
+Media.OUTLINES = private.BazHost.OUTLINES
+Media.OUTLINE_ORDER = private.BazHost.OUTLINE_ORDER
 
 function Media.FontFile(text)
     local Theme = host.Theme
