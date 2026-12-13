@@ -13,6 +13,7 @@
 
 Libs/BazSettings.lua
 Libs/BazLauncher.lua
+Libs/BazShared.lua
 Core.lua
 Media.lua
 Toasts/Toast.lua

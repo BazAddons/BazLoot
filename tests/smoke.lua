@@ -370,7 +370,7 @@ do
         b.GetID = function() return i end
         rewardFrame.RewardButtons[i] = b
     end
-    local function Marked(i) local m = rewardFrame.RewardButtons[i].bazBestMark return m and m:IsShown() or false end
+    local function Marked(i) local m = rewardFrame.RewardButtons[i].bazWorthMark return m and m:IsShown() or false end
     -- Linen 13c, two pelts 2 x 5c = 10c, a rabbit's foot 8c.
     check(Rewards:Scan(rewardFrame, false) == 13, "quest rewards: best worth is 13c")
     check(Marked(1) and not Marked(2) and not Marked(3), "quest rewards: linen marked")
