@@ -11,8 +11,10 @@
 -- AnimationGroups. Entrance and exit are driven by hand from OnUpdate so
 -- they can use any easing curve and be interrupted cleanly.
 ---------------------------------------------------------------------------
+local _, private = ...
 local host = BazLoot
 local Media = host.Media
+local Skin = private.BazSkin
 local Ease = Media.Ease
 
 local Toast = {}
@@ -252,9 +254,9 @@ function Toast:ApplyStyle()
     self.qr, self.qg, self.qb = qr, qg, qb
 
     local style = Setting("style")
-    -- Forever thin is Forever wearing the thin copper border of BazBars' bars.
-    local forever = style == "forever" or style == "foreverThin"
-    local frameKey = style == "foreverThin" and "thin" or Setting("foreverFrame")
+    -- BazSkin is Forever wearing the suite's thin copper border (BazLib).
+    local forever = style == "forever" or style == "bazSkin"
+    local frameKey = style == "bazSkin" and "thin" or Setting("foreverFrame")
     local width, iconSize = Setting("width"), Setting("iconSize")
     local height = iconSize + PAD * 2
     -- Forever keeps the proportions of Blizzard's art so its ornate edge
@@ -267,7 +269,7 @@ function Toast:ApplyStyle()
     local thin = forever and frameKey == "thin"
     if thin then
         artScale = math.max(0.8, iconSize / 40)
-        copperPad = math.floor(Media.ThinBand(Setting("trimSize")) + 6 + 0.5)
+        copperPad = math.floor(Skin.BorderThickness(Setting("trimSize")) + 6 + 0.5)
         height = iconSize + copperPad * 2
     elseif copper then
         artScale = math.max(0.8, iconSize / 40)
@@ -295,7 +297,7 @@ function Toast:ApplyStyle()
     body.bg:ClearAllPoints()
     if thin then
         body.bg:Hide()
-        local lit = Media.ThinBand(Setting("trimSize"))
+        local lit = Skin.BorderThickness(Setting("trimSize"))
         body.highlight:ClearAllPoints()
         body.highlight:SetPoint("TOPLEFT", lit, -lit)
         body.highlight:SetPoint("BOTTOMRIGHT", -lit, lit)
@@ -491,12 +493,11 @@ function Toast:ApplyStyle()
     self:UpdateMouse()
 end
 
--- The thin copper border BazBars draws around its bars.
+-- The BazSkin style: BazLib's border (the one BazBars draws around its bars).
 function Toast:ApplyThin(on, opacity)
     local body = self.body
     if on and not body.thin then
-        body.thin = Media.CreateThinTrim(body)
-        body.thin:SetFrameLevel(body:GetFrameLevel())
+        body.thin = Skin.CreateBorder(body)
     end
     if not body.thin then return end
     body.thin:SetShown(on and true or false)

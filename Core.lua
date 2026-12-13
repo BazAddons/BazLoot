@@ -170,6 +170,8 @@ function host:Initialize()
         if opacity and math.abs(opacity - 0.7) < 0.001 then BazLootDB.bgOpacity = nil end
         BazLootDB.bgOpacityMigrated = true
     end
+    -- "Forever thin" is now called BazSkin: the suite's own look, from BazLib.
+    if BazLootDB.style == "foreverThin" then BazLootDB.style = "bazSkin" end
     if not BazLootDB.lootWindowMigrated then
         BazLootDB.lootWindow = nil
         BazLootDB.lootWindowMigrated = true

@@ -175,9 +175,9 @@ Add("interaction", "clickToDismiss", "Left-click dismisses a popup", "toggle", f
 
 Section("look", "Style", 10)
 Add("look", "style", "Popup style", "select", "forever", {
-    values = { glass = "Glass", baz = "Baz Suite panel", ribbon = "Quality ribbon", minimal = "Minimal (no background)", forever = "Forever", foreverThin = "Forever thin" },
-    sorting = { "forever", "foreverThin", "glass", "baz", "ribbon", "minimal" },
-    desc = "Forever: Forever's own copper window trim, action-button icon and type, as if the game shipped it. Forever thin: the same, with the slim copper border BazBars draws around its bars. Glass: a soft gradient with a light top edge. Baz Suite panel: the flat dark panel the rest of the suite wears. Quality ribbon: a wash of the item's color fading to clear. Minimal: icon and text only.",
+    values = { glass = "Glass", baz = "Baz Suite panel", ribbon = "Quality ribbon", minimal = "Minimal (no background)", forever = "Forever", bazSkin = "BazSkin" },
+    sorting = { "forever", "bazSkin", "glass", "baz", "ribbon", "minimal" },
+    desc = "Forever: Forever's own copper window trim, action-button icon and type, as if the game shipped it. BazSkin: the same, with the suite's own slim copper border, the one BazBars draws around its bars. Glass: a soft gradient with a light top edge. Baz Suite panel: the flat dark panel the rest of the suite wears. Quality ribbon: a wash of the item's color fading to clear. Minimal: icon and text only.",
 })
 do
     local values, sorting = {}, {}
@@ -186,22 +186,22 @@ do
         disabled = function() return host:Get("style") ~= "forever" end,
         desc = "Copper trim is the border Forever's own windows wear and fits any size. The others are Blizzard's loot alert frames, whose height follows the width." })
     Add("look", "trimSize", "Copper trim size", "slider", 1, { min = 0.5, max = 2, step = 0.05, format = "percent",
-        disabled = function() local st = host:Get("style") return not (st == "foreverThin" or (st == "forever" and host:Get("foreverFrame") == "copper")) end })
+        disabled = function() local st = host:Get("style") return not (st == "bazSkin" or (st == "forever" and host:Get("foreverFrame") == "copper")) end })
 end
 do
     local values, sorting = {}, {}
     for _, key in ipairs(Media.TINT_ORDER) do values[key] = Media.TINTS[key].label; sorting[#sorting + 1] = key end
     Add("look", "bgTint", "Background color", "select", "quality", { values = values, sorting = sorting,
-        disabled = function() local st = host:Get("style") return st == "minimal" or st == "forever" or st == "foreverThin" end })
+        disabled = function() local st = host:Get("style") return st == "minimal" or st == "forever" or st == "bazSkin" end })
 end
 Add("look", "bgOpacity", "Background opacity", "slider", 0.55, { min = 0, max = 1, step = 0.05, format = "percent",
     disabled = function() return host:Get("style") == "minimal" end })
 Add("look", "edgeColor", "Border", "select", "quality", {
     values = { quality = "Item quality color", gold = "Suite gold", none = "No border" }, sorting = { "quality", "gold", "none" },
-    disabled = function() local s = host:Get("style") return s == "minimal" or s == "ribbon" or s == "forever" or s == "foreverThin" end,
+    disabled = function() local s = host:Get("style") return s == "minimal" or s == "ribbon" or s == "forever" or s == "bazSkin" end,
     desc = "Used by the Glass and Baz Suite panel styles.",
 })
-local function NotForever() local s = host:Get("style") return s == "forever" or s == "foreverThin" end
+local function NotForever() local s = host:Get("style") return s == "forever" or s == "bazSkin" end
 Add("look", "accentBar", "Quality stripe on the edge", "toggle", true, { disabled = NotForever })
 Add("look", "shadow", "Drop shadow", "toggle", true, { disabled = NotForever })
 Add("look", "showTimer", "Countdown bar", "toggle", true, { disabled = NotForever, desc = "A thin bar along the bottom showing how long each popup has left." })

@@ -98,7 +98,7 @@ end
 BazLoot:Set("foreverFrame", "copper")
 
 -- Every style, entrance and exit animates without error.
-for _, style in ipairs({ "forever", "foreverThin", "glass", "baz", "ribbon", "minimal" }) do
+for _, style in ipairs({ "forever", "bazSkin", "glass", "baz", "ribbon", "minimal" }) do
     BazLoot:Set("style", style)
     for _, enter in ipairs({ "slide", "slideLeft", "slideRight", "rise", "drop", "pop", "zoom", "fade", "none" }) do
         BazLoot:Set("enterStyle", enter)
