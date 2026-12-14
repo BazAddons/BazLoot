@@ -144,6 +144,9 @@ end
 --   opts.fillAlpha  how solid the fill is, 0 for none (default 0.97)
 --   opts.fill       fill color (default Skin.FILL)
 --   opts.chamfer    corner cut in pixels before scaling (default 6, 0 square)
+--   opts.bands      the bands to draw, innermost first (default Skin.BORDER),
+--                   e.g. { { thickness = 2, color = Skin.colors.gold } } for
+--                   a plain chamfered ring
 function Skin.CreateBorder(parent, opts)
     opts = opts or {}
     local border = CreateFrame("Frame", nil, parent)
@@ -152,6 +155,7 @@ function Skin.CreateBorder(parent, opts)
     border.rings, border.fillParts = {}, {}
     border.scale, border.fillAlpha = opts.scale or 1, opts.fillAlpha or 0.97
     border.fill, border.chamfer = opts.fill or Skin.FILL, opts.chamfer or Skin.CHAMFER
+    border.bands = opts.bands or Skin.BORDER
 
     local function Texture(index, sublevel)
         local tex = border.rings[index]
@@ -169,15 +173,16 @@ function Skin.CreateBorder(parent, opts)
         local slant = 2 - math.sqrt(2) -- keeps each band's corner parallel to the last
         local inset, slot = 0, 0
         -- Outermost band first, working in.
-        for i = #Skin.BORDER, 1, -1 do
-            local band = Skin.BORDER[i]
+        local bands = self.bands
+        for i = #bands, 1, -1 do
+            local band = bands[i]
             local nextInset = inset + band.thickness * scale
             local outer = OctagonPoints(w, h, inset, math.max(0, cut - inset * slant))
             local inner = OctagonPoints(w, h, nextInset, math.max(0, cut - nextInset * slant))
             for k = 1, 8 do
                 local k2 = k % 8 + 1
                 slot = slot + 1
-                Quad(self, Texture(slot, -8 + (#Skin.BORDER - i + 1)), outer[k], outer[k2], inner[k], inner[k2], band.color)
+                Quad(self, Texture(slot, -8 + (#bands - i + 1)), outer[k], outer[k2], inner[k], inner[k2], band.color)
             end
             inset = nextInset
         end
