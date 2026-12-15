@@ -1,5 +1,7 @@
 # BazLoot
 
+[![Forever 1.60.1](https://img.shields.io/badge/Forever-1.60.1-c69b3a)](https://www.curseforge.com/wow/addons/bazloot) [![Retail 12.1.7](https://img.shields.io/badge/Retail-12.1.7-0074e0)](https://www.curseforge.com/wow/addons/bazloot) [![Latest Release](https://img.shields.io/github/release-date/BazAddons/BazLoot?label=Latest%20Release&color=2ea44f)](https://github.com/BazAddons/BazLoot/releases/latest) [![website bazaddons.com](https://img.shields.io/badge/website-bazaddons.com-e8590c)](https://bazaddons.com)
+
 Beautiful, animated loot popups for World of Warcraft: Forever, with Retail supported too.
 
 ## Features

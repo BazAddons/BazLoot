@@ -1,4 +1,4 @@
-## Interface: 16001, 120105
+## Interface: 16001, 120107
 ## Title: BazLoot
 ## Notes: Beautiful animated loot popups for items, money and currency, with deep customization.
 ## Author: Baz4k
