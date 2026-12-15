@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazSkin: the Baz look
 --
@@ -17,6 +17,8 @@
 --                                           -- border's width at that scale
 --   Skin.FontFile()                       -- the Doris font, if it loads
 --   Skin.STATUSBAR                        -- the fill every bar uses
+--   local shape = Skin.CreateRounded(frame, 8)  -- a solid rounded box
+--   shape:SetColor(r, g, b, a)
 ---------------------------------------------------------------------------
 local addonName, private = ...
 
@@ -201,6 +203,57 @@ function Skin.CreateBorder(parent, opts)
     border:SetScript("OnSizeChanged", function(self) self:Draw() end)
     border:Draw()
     return border
+end
+
+---------------------------------------------------------------------------
+-- Rounded box
+--
+-- A solid box with round corners, in any color: a round dot in each
+-- corner and two bars between them, crossing in the middle. Nothing
+-- overlaps where it shows, so a see-through color stays even.
+---------------------------------------------------------------------------
+
+local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+
+function Skin.CreateRounded(parent, radius, layer)
+    layer = layer or "BACKGROUND"
+    local shape = { radius = radius or 8, parts = {} }
+    local function Part(kind)
+        local t = parent:CreateTexture(nil, layer)
+        if kind == "corner" then t:SetTexture(CIRCLE) else t:SetTexture("Interface\\Buttons\\WHITE8X8") end
+        shape.parts[#shape.parts + 1] = t
+        return t
+    end
+    local r = shape.radius
+    -- Each corner is the quarter of a circle that faces out.
+    local CORNERS = {
+        { "TOPLEFT", 0, 0.5, 0, 0.5 }, { "TOPRIGHT", 0.5, 1, 0, 0.5 },
+        { "BOTTOMLEFT", 0, 0.5, 0.5, 1 }, { "BOTTOMRIGHT", 0.5, 1, 0.5, 1 },
+    }
+    for _, c in ipairs(CORNERS) do
+        local t = Part("corner")
+        t:SetSize(r, r)
+        t:SetPoint(c[1], parent, c[1], 0, 0)
+        t:SetTexCoord(c[2], c[3], c[4], c[5])
+    end
+    -- Top and bottom strips between the corners, then the full-width middle.
+    local top = Part()
+    top:SetPoint("TOPLEFT", parent, "TOPLEFT", r, 0)
+    top:SetPoint("BOTTOMRIGHT", parent, "TOPRIGHT", -r, -r)
+    local bottom = Part()
+    bottom:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", r, r)
+    bottom:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -r, 0)
+    local middle = Part()
+    middle:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -r)
+    middle:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, r)
+
+    function shape:SetColor(red, green, blue, alpha)
+        for _, t in ipairs(self.parts) do t:SetVertexColor(red, green, blue, alpha or 1) end
+    end
+    function shape:SetShown(on)
+        for _, t in ipairs(self.parts) do t:SetShown(on) end
+    end
+    return shape
 end
 
 ---------------------------------------------------------------------------

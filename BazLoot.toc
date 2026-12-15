@@ -2,8 +2,8 @@
 ## Title: BazLoot
 ## Notes: Beautiful animated loot popups for items, money and currency, with deep customization.
 ## Author: Baz4k
-## Version: 001
-## X-License: GPL-2.0-or-later
+## Version: 002
+## X-License: MIT
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazLoot
 ## X-Curse-Project-ID: 1872345

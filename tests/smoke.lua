@@ -391,4 +391,7 @@ do
     BazLoot:Set("questRewardMarker", true)
 end
 
+-- The manual names only settings that exist.
+check(#BazLoot:UserGuideProblems(BazLoot.name) == 0, "every setting the manual names exists")
+
 print("smoke test passed")

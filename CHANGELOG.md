@@ -1,5 +1,11 @@
 # BazLoot
 
+## 002
+
+- A rewritten User Manual, with a page for each part of BazLoot: popups, styles, animation, filters, the loot window, the pickup filter, quest rewards, full bags and the junk swap, sparkles in the world, sound and slash commands.
+- A treasure chest icon on the minimap button and in the addon list.
+- BazLoot is now under the MIT License.
+
 ## 001
 
 First preview.
