@@ -6,7 +6,7 @@
 local _, private = ...
 local host = BazLoot
 host.launcher = private.BazLauncher:Create({
-    name = "BazLoot", icon = "Interface\\Icons\\INV_Misc_Bag_10",
+    name = "BazLoot", icon = "Interface\\Icons\\INV_Box_03",
     version = function() return host.version end,
     store = function() return BazLootDB end,
     click = function(button)

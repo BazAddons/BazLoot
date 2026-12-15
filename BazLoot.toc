@@ -6,10 +6,11 @@
 ## X-License: GPL-2.0-or-later
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazLoot
+## X-Curse-Project-ID: 1872345
 ## Category: Loot
-## SavedVariables: BazLootDB
+## SavedVariables: BazLootDB, BazErrorsDB
 ## OptionalDeps: LibSharedMedia-3.0, Baganator
-## IconTexture: Interface\Icons\INV_Misc_Bag_10
+## IconTexture: Interface\Icons\INV_Box_03
 
 Libs/BazSettings.lua
 Libs/BazLauncher.lua
