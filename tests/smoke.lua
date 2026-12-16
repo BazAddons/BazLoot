@@ -142,7 +142,7 @@ check(#BazLoot.Stack.active == 1, "shown after combat")
 
 -- Reset.
 BazLoot:ResetSettings()
-check(BazLoot:Get("style") == "forever", "reset to defaults")
+check(BazLoot:Get("style") == "bazSkin", "reset to defaults")
 SlashCmdList.BAZLOOT("test")
 SlashCmdList.BAZLOOT("unlock")
 SlashCmdList.BAZLOOT("lock")

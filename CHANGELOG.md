@@ -1,5 +1,12 @@
 # BazLoot
 
+## 003
+
+- BazSkin is the default style. If you never picked a style, popups switch to it; a style you chose is kept.
+- On Retail, the Forever style's trim draws in gray. It used to show as green blocks.
+- On Retail, the settings window and the BazSkin trim are gray, to match Retail's own windows. Forever looks the same as before.
+- Works with Retail 12.1.7.
+
 ## 002
 
 - A rewritten User Manual, with a page for each part of BazLoot: popups, styles, animation, filters, the loot window, the pickup filter, quest rewards, full bags and the junk swap, sparkles in the world, sound and slash commands.

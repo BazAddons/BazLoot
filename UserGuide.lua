@@ -88,8 +88,8 @@ host:RegisterUserGuide(host.name, {
             blocks = {
                 { type = "paragraph", text = "Pick a look with {setting:style} on the Appearance page. Changes apply to popups already on screen." },
                 { type = "table", columns = { "Style", "Look" }, rows = {
-                    { "Forever", "Forever's own copper window trim, action-button icon and type, as if the game shipped it. The default." },
-                    { "BazSkin", "The same, with a slim copper border instead of the window trim." },
+                    { "BazSkin", "The game's action-button icon and type with a slim metal border: gold on Forever, steel on Retail. The default." },
+                    { "Forever", "The same, in the metal window trim the game's own windows wear." },
                     { "Glass", "A soft gradient with a light top edge." },
                     { "Dark panel", "A flat dark panel." },
                     { "Quality ribbon", "A wash of the item's color fading to clear." },

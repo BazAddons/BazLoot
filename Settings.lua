@@ -151,10 +151,10 @@ Add("interaction", "clickToDismiss", "Left-click dismisses a popup", "toggle", f
 ---------------------------------------------------------------------------
 
 Section("look", "Style", 10)
-Add("look", "style", "Popup style", "select", "forever", {
+Add("look", "style", "Popup style", "select", "bazSkin", {
     values = { glass = "Glass", baz = "Dark panel", ribbon = "Quality ribbon", minimal = "Minimal (no background)", forever = "Forever", bazSkin = "BazSkin" },
-    sorting = { "forever", "bazSkin", "glass", "baz", "ribbon", "minimal" },
-    desc = "Forever: Forever's own copper window trim, action-button icon and type, as if the game shipped it. BazSkin: the same, with a slim copper border instead of the window trim. Glass: a soft gradient with a light top edge. Dark panel: a flat dark panel. Quality ribbon: a wash of the item's color fading to clear. Minimal: icon and text only.",
+    sorting = { "bazSkin", "forever", "glass", "baz", "ribbon", "minimal" },
+    desc = "BazSkin: the game's action-button icon and type with a slim metal border, gold on Forever and steel on Retail. Forever: the same, in the metal window trim the game's own windows wear. Glass: a soft gradient with a light top edge. Dark panel: a flat dark panel. Quality ribbon: a wash of the item's color fading to clear. Minimal: icon and text only.",
 })
 do
     local values, sorting = {}, {}

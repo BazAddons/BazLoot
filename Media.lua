@@ -310,7 +310,9 @@ local function Crop(tex, piece, flipX, flipY)
     local t, b = piece.y / piece.h, (piece.y + h) / piece.h
     if flipX then l, r = r, l end
     if flipY then t, b = b, t end
-    tex:SetTexture(piece.file)
+    -- Retail has no Camelot art: BazLib gives the grey copy we ship.
+    local shared = BazLibShared
+    tex:SetTexture(shared and shared.CamelotArt and shared.CamelotArt(piece.file) or piece.file)
     tex:SetTexCoord(l, r, t, b)
 end
 
