@@ -88,7 +88,7 @@ host:RegisterUserGuide(host.name, {
             blocks = {
                 { type = "paragraph", text = "Pick a look with {setting:style} on the Appearance page. Changes apply to popups already on screen." },
                 { type = "table", columns = { "Style", "Look" }, rows = {
-                    { "BazSkin", "The game's action-button icon and type with a slim metal border: gold on Forever, steel on Retail. The default." },
+                    { "BazSkin", "The game's action-button icon and type with a slim gold metal border. The default." },
                     { "Forever", "The same, in the metal window trim the game's own windows wear." },
                     { "Glass", "A soft gradient with a light top edge." },
                     { "Dark panel", "A flat dark panel." },

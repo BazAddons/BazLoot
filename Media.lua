@@ -3,8 +3,8 @@
 -- BazLoot: shared look-ups
 --
 -- Colors, names, art, sounds and easing curves. Everything here checks the
--- client before trusting it, because Forever and Retail ship different art
--- and a texture path that does not exist fails silently in-game.
+-- client before trusting it, because a texture path that does not exist
+-- fails silently in-game.
 ---------------------------------------------------------------------------
 local _, private = ...
 local host = BazLoot
@@ -310,9 +310,7 @@ local function Crop(tex, piece, flipX, flipY)
     local t, b = piece.y / piece.h, (piece.y + h) / piece.h
     if flipX then l, r = r, l end
     if flipY then t, b = b, t end
-    -- Retail has no Camelot art: BazLib gives the grey copy we ship.
-    local shared = BazLibShared
-    tex:SetTexture(shared and shared.CamelotArt and shared.CamelotArt(piece.file) or piece.file)
+    tex:SetTexture(piece.file)
     tex:SetTexCoord(l, r, t, b)
 end
 
