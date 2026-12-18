@@ -98,18 +98,37 @@ local function Float(count)
 end
 LootWindow.Float = Float
 
+-- The game's print handler always uses the default chat frame. BazChat
+-- selects its own tab, independently of Blizzard's SELECTED_CHAT_FRAME.
+-- Send one local message through the tab's normal AddMessage hook.
+local function ReportInChat(message)
+    local frame = SELECTED_CHAT_FRAME
+    local window = BazChat and BazChat.Window
+    if window and window.Frame and window:Frame() and window.Active and window.TabList then
+        local active = window.Active()
+        for _, tab in ipairs(window.TabList()) do
+            if tab.id == active then frame = tab.frame; break end
+        end
+    end
+    if frame and frame ~= DEFAULT_CHAT_FRAME and frame.AddMessage then
+        local text = "|cffffcc66" .. host.title .. "|r: " .. message
+        if pcall(frame.AddMessage, frame, text) then return end
+    end
+    host:Print(message)
+end
+
 local reported = {}
 function LootWindow:ReportLeft(skipped)
-    if not next(skipped) then return end
+    local firstSlot = next(skipped)
+    if not firstSlot then return end
     if Setting("pickupFloat") then
         local count = 0
         for _ in pairs(skipped) do count = count + 1 end
         Float(count)
     end
     if not Setting("pickupReport") then return end
-    local guid = GetLootSourceInfo and GetLootSourceInfo(next(skipped))
+    local guid = GetLootSourceInfo and GetLootSourceInfo(firstSlot)
     if guid and reported[guid] then return end
-    if guid then reported[guid] = true end
     local parts = {}
     for slot, why in pairs(skipped) do
         local link = GetLootSlotLink(slot)
@@ -117,7 +136,8 @@ function LootWindow:ReportLeft(skipped)
         local item = (link or name or "?") .. ((quantity or 1) > 1 and (" x" .. quantity) or "")
         parts[#parts + 1] = type(why) == "string" and (item .. " (" .. why .. ")") or item
     end
-    host:Print("Left on the corpse: " .. table.concat(parts, ", ") .. ". Hold Shift as you loot to take everything.")
+    ReportInChat("Left on the corpse: " .. table.concat(parts, ", ") .. ". Hold Shift as you loot to take everything.")
+    if guid then reported[guid] = true end
 end
 
 -- Decide how this loot is handled. Runs once per loot, either the moment

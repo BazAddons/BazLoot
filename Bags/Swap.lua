@@ -23,7 +23,8 @@ local function Setting(key) return host:Get(key) end
 local SLOT_ITEM = (Enum and Enum.LootSlotType and Enum.LootSlotType.Item) or 1
 local PRICELESS = math.huge
 
-local lootOpen = false
+local lootOpen, session = false, 0
+local confirming  -- unique to one showing of the confirmation dialog
 local skipped = {}   -- loot slots you said no to, this loot
 local offer          -- { loot = {...}, junk = {...} } on show right now
 
@@ -34,10 +35,11 @@ BINDING_NAME_BAZLOOT_SWAP = "Swap junk for loot (bags full)"
 -- What is it worth?
 ---------------------------------------------------------------------------
 
-local function LootValue(slot)
-    local _, name, quantity, _, quality, _, isQuestItem, questID = GetLootSlotInfo(slot)
+local function LootValue(slot, forSwap)
+    local _, name, quantity, _, quality, locked, isQuestItem, questID = GetLootSlotInfo(slot)
+    if forSwap and (locked or not quantity or quantity < 1 or not quality) then return end
     local link = GetLootSlotLink(slot)
-    if not link then return nil end
+    if not link or link == "" then return nil end
     quantity = quantity or 1
     local info = { slot = slot, link = link, name = name, count = quantity, quality = quality or 1 }
     local itemID = C_Item.GetItemInfoInstant(link)
@@ -47,6 +49,7 @@ local function LootValue(slot)
     elseif Lists and Lists.Listed(Lists.List("pickupAlways"), itemID, name) then info.value, info.why = PRICELESS, "on your always list"
     else
         local price = select(11, C_Item.GetItemInfo(link))
+        if forSwap and price == nil then return end
         if (price == nil or price == 0) and (quality or 0) >= 1 then
             info.value, info.why = PRICELESS, "no vendor price"
         else
@@ -67,30 +70,55 @@ function Swap:Worth(slot)
     return false, "bags full, worth less than your cheapest junk"
 end
 
--- The best trade on offer now, if there is one.
-function Swap:Find()
-    if not Setting("swapEnabled") or not lootOpen then return end
+-- Resolve only slots that are safe to offer. The game may still be
+-- filling in prices, item links and locks when the loot window opens.
+local function ReadLoot(slot)
+    if skipped[slot] or not LootSlotHasItem(slot) or GetLootSlotType(slot) ~= SLOT_ITEM then return end
+    if host.Pickup:Enabled() and not host.Pickup:Wants(slot) then return end
+    local info = LootValue(slot, true)
+    if info and GetLootSourceInfo then info.source = GetLootSourceInfo(slot) end
+    return info
+end
+
+local function ReadJunk()
     if host.Junk.FreeSlots() > 0 then return end
     local junk = host.Junk:Scan()
+    if not junk or not junk.link or junk.link == "" then return end
+    local info = C_Container.GetContainerItemInfo(junk.bag, junk.slot)
+    if not info or info.isLocked or info.quality ~= 0 or info.hyperlink ~= junk.link
+        or info.stackCount ~= junk.count or junk.count < 1 then return end
+    if C_Item.GetItemGUID and ItemLocation and ItemLocation.CreateFromBagAndSlot then
+        junk.guid = C_Item.GetItemGUID(ItemLocation:CreateFromBagAndSlot(junk.bag, junk.slot))
+        if not junk.guid then return end
+    end
+    return junk
+end
+
+local function SameItem(a, b)
+    return b and a.slot == b.slot and a.link == b.link and a.count == b.count
+        and a.quality == b.quality and a.value == b.value and a.why == b.why
+        and a.bag == b.bag and a.guid == b.guid and a.source == b.source
+end
+
+-- Selection is for rendering only. A click cannot choose a replacement.
+function Swap:Find()
+    if not Setting("swapEnabled") or not lootOpen or self.busy then return end
+    local junk = ReadJunk()
     if not junk then return end
     local best
     for slot = 1, GetNumLootItems() do
-        if LootSlotHasItem(slot) and not skipped[slot] and GetLootSlotType(slot) == SLOT_ITEM then
-            local wanted = not host.Pickup:Enabled() or host.Pickup:Wants(slot)
-            if wanted then
-                local info = LootValue(slot)
-                if info and info.value > junk.value and (not best or info.value > best.value) then best = info end
-            end
-        end
+        local info = ReadLoot(slot)
+        if info and info.value > junk.value and (not best or info.value > best.value) then best = info end
     end
-    if best then return { loot = best, junk = junk } end
+    if best then return { loot = best, junk = junk, session = session } end
 end
 
 ---------------------------------------------------------------------------
 -- The prompt
 ---------------------------------------------------------------------------
 
-local prompt
+local prompt, pressed
+local function MouseDown() pressed = offer end
 
 local W, H = 420, 196
 local BUTTON_SIZE = 46
@@ -155,6 +183,7 @@ local function ItemButton(parent)
         self.border:SetVertexColor(r, g, bl, 0.9)
         self.count:SetText((count or 1) > 1 and count or "")
     end
+    b:SetScript("OnMouseDown", MouseDown)
     b:SetScript("OnClick", function(_, button) parent:GetScript("OnClick")(parent, button) end)
     b:SetScript("OnEnter", function(self)
         if not self.link then return end
@@ -237,7 +266,11 @@ local function Build()
     f.hint = Text(f, 10, 0.62, 0.6, 0.55)
     f.hint:SetJustifyH("CENTER")
 
+    f:SetScript("OnMouseDown", MouseDown)
     f:SetScript("OnClick", function(_, button)
+        local start = pressed
+        pressed = nil
+        if start and start ~= offer then return end
         if button == "RightButton" then Swap:Skip() else Swap:Do() end
     end)
 
@@ -294,6 +327,10 @@ local function Fill(column, item, value, why)
 end
 
 function Swap:Show(found)
+    -- An unrelated bag update must not invalidate a pending confirmation.
+    if offer and SameItem(offer.junk, found.junk) and SameItem(offer.loot, found.loot)
+        and prompt:IsShown() then return end
+    if offer then self:Hide() end
     prompt = prompt or Build()
     local fresh = not prompt:IsShown()
     offer = found
@@ -311,6 +348,10 @@ end
 
 function Swap:Hide()
     offer = nil
+    if confirming then
+        confirming = nil
+        if StaticPopup_Hide then StaticPopup_Hide("BAZLOOT_SWAP") end
+    end
     if prompt then prompt:Hide() end
 end
 
@@ -335,56 +376,86 @@ end
 -- The trade itself. Must run inside your click or key press.
 ---------------------------------------------------------------------------
 
--- Busy while the loot is being taken, so the looting is not wrapped up
--- in the moment between deleting the junk and the loot landing.
-local function TakeWhenRoom(slot)
-    local tries = 0
-    Swap.busy = true
-    local function Done() Swap.busy = false; Swap:Check() end
+-- Do not report a deletion or start looting until the original bag slot
+-- is empty. Old timers must not clear a newer trade's busy flag.
+local function TakeWhenRoom(trade)
+    local tries, deleted = 0, false
+    local function Done()
+        if Swap.busy ~= trade then return end
+        Swap.busy = nil
+        Swap:Check()
+    end
     local function Try()
+        if Swap.busy ~= trade or trade.session ~= session then return end
+        if not lootOpen or not Setting("swapEnabled") then return Done() end
+        local junk, loot = trade.junk, trade.loot
+        if not deleted and not GetCursorInfo() and not CursorHasItem()
+            and not C_Container.GetContainerItemInfo(junk.bag, junk.slot) then
+            deleted = true
+            if Setting("swapReport") then
+                host:Print(("Deleted %s to make room for %s."):format(junk.link, loot.link))
+            end
+        end
+        if not SameItem(loot, ReadLoot(loot.slot)) then return Done() end
+        if deleted then LootSlot(loot.slot) end
         tries = tries + 1
-        if not lootOpen or not LootSlotHasItem(slot) then return Done() end
-        LootSlot(slot)
         if tries < 12 then C_Timer.After(0.15, Try) else Done() end
     end
     C_Timer.After(0.1, Try)
 end
 
-function Swap:Perform(found)
-    local junk, loot = found.junk, found.loot
-    -- Make sure the slot still holds the junk we priced before deleting it.
-    local info = C_Container.GetContainerItemInfo(junk.bag, junk.slot)
-    if not info or info.quality ~= 0 or info.hyperlink ~= junk.link then return self:Check() end
-    if CursorHasItem() then ClearCursor() end
-    C_Container.PickupContainerItem(junk.bag, junk.slot)
-    local kind, _, link = GetCursorInfo()
-    if kind ~= "item" or link ~= junk.link then
-        ClearCursor()
-        return self:Check()
-    end
-    DeleteCursorItem()
-    if Setting("swapReport") then
-        host:Print(("Deleted %s to make room for %s."):format(junk.link, loot.link))
-    end
-    self:Hide()
-    TakeWhenRoom(loot.slot)
+local function RefreshLater(trade)
+    if offer ~= trade then return end
+    Swap:Hide()
+    C_Timer.After(0, function()
+        if lootOpen and session == trade.session then Swap:Check() end
+    end)
 end
 
-function Swap:Do()
-    local found = self:Find()
-    if not found then return self:Hide() end
+local function Accept(trade, confirmed)
+    if not trade or trade ~= offer or trade.session ~= session or not lootOpen
+        or not prompt:IsVisible() or Swap.busy or confirming then return end
+    local junk, loot = trade.junk, trade.loot
+    if not Setting("swapEnabled") or not SameItem(junk, ReadJunk())
+        or not SameItem(loot, ReadLoot(loot.slot)) then return RefreshLater(trade) end
+    if GetCursorInfo() or CursorHasItem() then return end
+
     local ask = Setting("swapConfirm") * 100
-    if ask > 0 and found.junk.value >= ask and StaticPopup_Show then
+    if not confirmed and ask > 0 and junk.value >= ask then
+        if not StaticPopup_Show or not StaticPopupDialogs then return end
         StaticPopupDialogs.BAZLOOT_SWAP = StaticPopupDialogs.BAZLOOT_SWAP or {
             text = "Delete %s to take %s?",
             button1 = YES, button2 = NO,
-            OnAccept = function(_, data) Swap:Perform(data) end,
+            OnAccept = function(_, data)
+                if not data or data ~= confirming then return end
+                confirming = nil
+                Accept(data.trade, true)
+            end,
+            OnCancel = function(_, data)
+                if data == confirming then confirming = nil end
+            end,
             timeout = 0, whileDead = true, hideOnEscape = true,
         }
-        StaticPopup_Show("BAZLOOT_SWAP", found.junk.link, found.loot.link, found)
+        confirming = { trade = trade }
+        if not StaticPopup_Show("BAZLOOT_SWAP", junk.link, loot.link, confirming) then confirming = nil end
         return
     end
-    self:Perform(found)
+
+    C_Container.PickupContainerItem(junk.bag, junk.slot)
+    local kind, _, link = GetCursorInfo()
+    if kind ~= "item" or link ~= junk.link or trade ~= offer
+        or not SameItem(loot, ReadLoot(loot.slot)) then
+        ClearCursor()
+        return RefreshLater(trade)
+    end
+    Swap.busy = trade
+    Swap:Hide()
+    DeleteCursorItem()
+    TakeWhenRoom(trade)
+end
+
+function Swap:Do()
+    Accept(offer, false)
 end
 
 ---------------------------------------------------------------------------
@@ -396,22 +467,31 @@ host:OnInitialize(function()
     for _, event in ipairs({ "LOOT_OPENED", "LOOT_CLOSED", "LOOT_SLOT_CLEARED", "BAG_UPDATE_DELAYED" }) do
         events:RegisterEvent(event)
     end
-    events:SetScript("OnEvent", function(_, event)
-        if event == "LOOT_CLOSED" then
-            lootOpen = false
-            Swap.busy = false
+    events:SetScript("OnEvent", function(_, event, slot)
+        if event == "LOOT_CLOSED" or event == "LOOT_OPENED" then
+            session = session + 1
+            lootOpen = event == "LOOT_OPENED"
+            Swap.busy = nil
             wipe(skipped)
             Swap:Hide()
-        elseif event == "LOOT_OPENED" then
-            lootOpen = true
-            -- Give instant loot and the game a moment to take what fits.
-            C_Timer.After(0.6, function() if lootOpen then Swap:Check() end end)
+            if lootOpen then
+                -- Give instant loot and the game a moment to take what fits.
+                local mine = session
+                C_Timer.After(0.6, function() if session == mine then Swap:Check() end end)
+            end
         elseif lootOpen then
+            if event == "LOOT_SLOT_CLEARED" then
+                if offer and offer.loot.slot == slot then Swap:Hide() end
+                if Swap.busy and Swap.busy.loot.slot == slot then Swap.busy = nil end
+            end
             Swap:Check()
         end
     end)
 end)
 
 host:OnSettingChanged(function(key)
-    if key == "swapEnabled" and not Setting("swapEnabled") then Swap:Hide() end
+    if (key == "swapEnabled" or key == "*") and not Setting("swapEnabled") then
+        Swap.busy = nil
+        Swap:Check()
+    end
 end)

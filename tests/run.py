@@ -4,6 +4,7 @@
     python tests/run.py
 """
 from pathlib import Path
+from xml.etree import ElementTree
 from lupa.lua51 import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,3 +30,7 @@ for line in toc.splitlines():
     assert path.exists(), f"{line} is listed in the TOC but missing"
     run(path.read_text(encoding="utf-8"), line, private)
 lua.execute((ROOT / "tests/smoke.lua").read_text(encoding="utf-8"))
+lua.execute((ROOT / "tests/notifications.lua").read_text(encoding="utf-8"))
+binding = ElementTree.parse(ROOT / "Bindings.xml").find("Binding[@name='BAZLOOT_SWAP']")
+assert binding is not None and binding.text
+lua.execute((ROOT / "tests/swap.lua").read_text(encoding="utf-8"), binding.text)
