@@ -59,6 +59,7 @@ end
 for _, case in ipairs({
     { "removed item", function() TestBags[0][2] = nil end },
     { "changed stack", function() TestBags[0][2].stackCount = 2 end },
+    { "missing item ID", function() TestBags[0][2].itemID = nil end },
     { "changed price", function() TestBags[0][2].hasNoValue = true end },
     { "non-gray", function() TestBags[0][2].quality = 1 end },
     { "identical item replaced", function() guid = "Stack-B" end },
@@ -97,7 +98,7 @@ card.drop.button:GetScript("OnClick")(card.drop.button, "LeftButton")
 Expect(#TestDeleted == 0, "offer changed between mouse down and up")
 
 card = Open()
-local cursor = { 0, 1, pelt }
+local cursor = { 0, 1, pelt, 4865 }
 TestCursor = cursor
 bind()
 Expect(TestCursor == cursor and #TestDeleted == 0, "leave an occupied cursor untouched")
@@ -188,21 +189,70 @@ bind()
 StaticPopup_Show = show
 Expect(#TestDeleted == 0, "never bypass a required confirmation")
 
+for _, quest in ipairs({ { isQuestItem = true }, { questID = 123 } }) do
+    card = Open()
+    C_Container.GetContainerItemQuestInfo = function() return quest end
+    Click(card.take.button)
+    Expect(#TestDeleted == 0 and not TestCursor, "protect gray quest items")
+    C_Container.GetContainerItemQuestInfo = nil
+end
+
+local pickup, delete, cursorInfo = C_Container.PickupContainerItem, DeleteCursorItem, GetCursorInfo
 card = Open()
-local pickup = C_Container.PickupContainerItem
-C_Container.PickupContainerItem = function() TestCursor = { 0, 1, pelt } end
-Click(card)
+C_Container.PickupContainerItem = function() end
+Click(card.take.button)
 C_Container.PickupContainerItem = pickup
-Expect(#TestDeleted == 0 and not TestCursor, "reject unexpected pickup")
+TestAdvance(0.5)
+Expect(#TestDeleted == 0 and attempts == 0 and card:IsShown() and not BazLoot.Swap.busy, "pickup failed")
+
+for _, held in ipairs({ { 0, 1, pelt, 4865 }, { 0, 2, foot, 4865 }, { 0, 2, foot } }) do
+    card = Open()
+    C_Container.PickupContainerItem = function() TestCursor = held end
+    Click(card)
+    C_Container.PickupContainerItem = pickup
+    Expect(#TestDeleted == 0 and not TestCursor and not BazLoot.Swap.busy, "reject unexpected pickup ID")
+end
 
 card = Open()
 C_Container.PickupContainerItem = function(...)
     pickup(...)
-    TestSlotInfo[1].count = 2
+    TestLootSlots[1] = false
+    TestFire("LOOT_SLOT_CLEARED", 1)
 end
 Click(card)
 C_Container.PickupContainerItem = pickup
-Expect(#TestDeleted == 0 and not TestCursor, "loot changed during pickup")
+Expect(#TestDeleted == 0 and not TestCursor and not BazLoot.Swap.busy, "offer withdrawn during pickup")
+
+-- The cursor may only supply an ID. Check that nothing queries the loot
+-- between picking up the stack and requesting deletion in the same click.
+card = Open()
+local sequence, slotInfo = {}, GetLootSlotInfo
+C_Container.GetContainerItemQuestInfo = function() return { isQuestItem = false, questID = 0 } end
+C_Container.PickupContainerItem = function(...)
+    sequence[1] = "pickup"
+    pickup(...)
+end
+GetCursorInfo = function()
+    if sequence[1] then sequence[#sequence + 1] = "cursor" end
+    local kind, id = cursorInfo()
+    return kind, id
+end
+GetLootSlotInfo = function(...)
+    if TestCursor then sequence[#sequence + 1] = "loot" end
+    return slotInfo(...)
+end
+DeleteCursorItem = function()
+    sequence[#sequence + 1] = "delete"
+    delete()
+end
+Click(card.take.button)
+C_Container.GetContainerItemQuestInfo = nil
+C_Container.PickupContainerItem, DeleteCursorItem, GetCursorInfo, GetLootSlotInfo = pickup, delete, cursorInfo, slotInfo
+Expect(table.concat(sequence, ",") == "pickup,cursor,delete,cursor" and TestDeleted[1] == foot,
+    "verify cursor ID and immediately delete on the click without a cursor link")
+TestSlotInfo[1].count = 2
+TestAdvance(0.5)
+Expect(attempts == 0 and not BazLoot.Swap.busy, "do not take changed loot after deletion")
 
 card = Open()
 Click(card)
@@ -214,12 +264,55 @@ TestAdvance(0.5)
 Expect(attempts == 1 and not BazLoot.Swap.busy, "revalidate every retry")
 
 card = Open()
-local delete = DeleteCursorItem
 DeleteCursorItem = function() TestCursor = nil end
 Click(card)
 DeleteCursorItem = delete
 TestAdvance(2.5)
 Expect(attempts == 0 and reports == 0 and not BazLoot.Swap.busy, "failed deletion")
+
+-- Even if the client offers direct deletion, never call it. A refused
+-- cursor deletion must put the item back and stop this trade immediately.
+local directCalls = 0
+C_Item.DeleteItem = function() directCalls = directCalls + 1 end
+for _, refused in ipairs({ function() end, function() error("delete unavailable") end }) do
+    card = Open()
+    DeleteCursorItem = refused
+    Click(card.take.button)
+    DeleteCursorItem = delete
+    Expect(not TestCursor and TestBags[0][2].hyperlink == foot, "return undeleted junk")
+    Expect(card:IsShown() and not BazLoot.Swap.busy, "refused deletion releases prompt")
+    TestBags[0][2] = nil
+    TestAdvance(2.5)
+    Expect(attempts == 0 and reports == 0, "later bag changes cannot complete a refused swap")
+end
+
+-- A successful cursor deletion may take a moment to reach the bag API.
+card = Open()
+local cursorDeletes = 0
+DeleteCursorItem = function()
+    assert(TestCursor[3] == foot)
+    cursorDeletes = cursorDeletes + 1
+    TestCursor = nil
+end
+Click(card.take.button)
+DeleteCursorItem = delete
+TestAdvance(0.3)
+Expect(cursorDeletes == 1 and attempts == 0 and reports == 0, "wait for the slot to empty")
+TestBags[0][2] = nil
+TestLootSlots[1] = true
+TestFire("BAG_UPDATE_DELAYED")
+TestAdvance(0.5)
+Expect(#TestLooted == 1 and reports == 1, "one cursor deletion completes the swap")
+
+card = Open(true)
+Click(card.take.button)
+TestCombat = true
+Accept(assert(popup))
+TestCombat = false
+TestAdvance(0.4)
+Expect(#TestDeleted == 0 and not TestCursor and attempts == 0, "no swap queued in combat")
+Expect(directCalls == 0, "never delete by GUID")
+C_Item.DeleteItem = nil
 TestFire("LOOT_CLOSED")
 assert(#failures == 0, "swap regressions: " .. table.concat(failures, ", "))
 print("swap checks passed: " .. count)

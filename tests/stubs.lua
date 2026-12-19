@@ -301,8 +301,11 @@ function GetLootSlotLink(i) local s = TestSlotInfo[i] return s and s.link end
 TestCursor, TestDeleted = nil, {}
 function CursorHasItem() return TestCursor ~= nil end
 function ClearCursor() TestCursor = nil end
-C_Container.PickupContainerItem = function(bag, slot) local i = TestBags[bag][slot] TestCursor = i and { bag, slot, i.hyperlink } end
-function GetCursorInfo() if TestCursor then return "item", 0, TestCursor[3] end end
+C_Container.PickupContainerItem = function(bag, slot)
+    local i = TestBags[bag][slot]
+    TestCursor = i and { bag, slot, i.hyperlink, i.itemID }
+end
+function GetCursorInfo() if TestCursor then return "item", TestCursor[4], TestCursor[3] end end
 function DeleteCursorItem()
     local c = TestCursor
     TestBags[c[1]][c[2]] = nil

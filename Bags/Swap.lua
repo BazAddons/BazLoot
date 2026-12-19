@@ -87,6 +87,12 @@ local function ReadJunk()
     local info = C_Container.GetContainerItemInfo(junk.bag, junk.slot)
     if not info or info.isLocked or info.quality ~= 0 or info.hyperlink ~= junk.link
         or info.stackCount ~= junk.count or junk.count < 1 then return end
+    if type(info.itemID) ~= "number" or info.itemID <= 0 then return end
+    if C_Container.GetContainerItemQuestInfo then
+        local quest = C_Container.GetContainerItemQuestInfo(junk.bag, junk.slot)
+        if quest and (quest.isQuestItem or (quest.questID or 0) > 0) then return end
+    end
+    junk.itemID = info.itemID
     if C_Item.GetItemGUID and ItemLocation and ItemLocation.CreateFromBagAndSlot then
         junk.guid = C_Item.GetItemGUID(ItemLocation:CreateFromBagAndSlot(junk.bag, junk.slot))
         if not junk.guid then return end
@@ -95,7 +101,7 @@ local function ReadJunk()
 end
 
 local function SameItem(a, b)
-    return b and a.slot == b.slot and a.link == b.link and a.count == b.count
+    return b and a.slot == b.slot and a.itemID == b.itemID and a.link == b.link and a.count == b.count
         and a.quality == b.quality and a.value == b.value and a.why == b.why
         and a.bag == b.bag and a.guid == b.guid and a.source == b.source
 end
@@ -399,7 +405,14 @@ local function TakeWhenRoom(trade)
         if not SameItem(loot, ReadLoot(loot.slot)) then return Done() end
         if deleted then LootSlot(loot.slot) end
         tries = tries + 1
-        if tries < 12 then C_Timer.After(0.15, Try) else Done() end
+        if tries < 12 then
+            C_Timer.After(0.15, Try)
+        else
+            if not deleted and SameItem(junk, ReadJunk()) then
+                host:Print("Couldn't delete " .. junk.link .. ". Free a bag slot manually.")
+            end
+            Done()
+        end
     end
     C_Timer.After(0.1, Try)
 end
@@ -412,6 +425,17 @@ local function RefreshLater(trade)
     end)
 end
 
+-- Keep the cursor work together in the click. The bag GUID identifies
+-- the offered stack before pickup only. Deleting by GUID crashed Forever.
+local function DiscardJunk(trade)
+    local junk = trade.junk
+    C_Container.PickupContainerItem(junk.bag, junk.slot)
+    local kind, itemID = GetCursorInfo()
+    if trade ~= offer or kind ~= "item" or itemID ~= junk.itemID then return end
+    DeleteCursorItem()
+    return GetCursorInfo() == nil
+end
+
 local function Accept(trade, confirmed)
     if not trade or trade ~= offer or trade.session ~= session or not lootOpen
         or not prompt:IsVisible() or Swap.busy or confirming then return end
@@ -419,6 +443,10 @@ local function Accept(trade, confirmed)
     if not Setting("swapEnabled") or not SameItem(junk, ReadJunk())
         or not SameItem(loot, ReadLoot(loot.slot)) then return RefreshLater(trade) end
     if GetCursorInfo() or CursorHasItem() then return end
+    if InCombatLockdown() then
+        host:Print("Click again after combat to swap.")
+        return
+    end
 
     local ask = Setting("swapConfirm") * 100
     if not confirmed and ask > 0 and junk.value >= ask then
@@ -441,16 +469,19 @@ local function Accept(trade, confirmed)
         return
     end
 
-    C_Container.PickupContainerItem(junk.bag, junk.slot)
-    local kind, _, link = GetCursorInfo()
-    if kind ~= "item" or link ~= junk.link or trade ~= offer
-        or not SameItem(loot, ReadLoot(loot.slot)) then
-        ClearCursor()
-        return RefreshLater(trade)
-    end
     Swap.busy = trade
+    -- Restore the initially empty cursor on a mismatch, refusal or Lua error.
+    local ok, cleared = pcall(DiscardJunk, trade)
+    if not ok or not cleared then
+        ClearCursor()
+        if Swap.busy ~= trade then return end
+        Swap.busy = nil
+        if ok and cleared == nil and trade == offer then return RefreshLater(trade) end
+        host:Print("Couldn't delete " .. junk.link .. ". Free a bag slot manually.")
+        return Swap:Check()
+    end
+    if Swap.busy ~= trade then return end
     Swap:Hide()
-    DeleteCursorItem()
     TakeWhenRoom(trade)
 end
 
