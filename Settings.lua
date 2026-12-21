@@ -74,9 +74,9 @@ Add("lootwindow", "lootWindow", "Loot window", "select", "hide", {
         hide = "Hide it and pick up everything",
     },
     sorting = { "show", "hideAuto", "hide" },
-    desc = "Hide it when auto-looting stops the window flashing open while the game loots for you; looting by hand still opens it. "
-        .. "Hide it and pick up everything loots every corpse, chest and node for you with no window at all. "
-        .. "Either way, the window opens if anything is left behind - a full bag, a group roll or an item that needs confirming.",
+    desc = "Hide it when auto-looting still opens the window for manual loot. "
+        .. "Hide it and pick up everything keeps the game window closed even when loot remains. "
+        .. "With full bags, BazLoot can still offer a swap.",
 })
 Add("lootwindow", "instantLoot", "Instant loot", "toggle", true, {
     desc = "Takes the loot the moment the game has it ready, instead of waiting for the window and the game's own auto-loot pace. Corpses empty as soon as you click them.",
@@ -118,7 +118,8 @@ Add("pickup", "pickupReport", "Say in chat what was left behind", "toggle", true
     desc = "Names each item the filter leaves on a corpse and why, once per corpse." })
 Add("pickup", "pickupLeftover", "What the filter leaves", "select", "close", {
     values = { close = "Leave it on the corpse", window = "Show it in the loot window" }, sorting = { "close", "window" },
-    disabled = NoPickup })
+    desc = "Hide it and pick up everything always leaves filtered items on the corpse.",
+    disabled = function() return NoPickup() or host:Get("lootWindow") == "hide" end })
 Button("pickup", "pickupExplain", "Explain the open loot", function() host:Command("pickup") end, {
     desc = "With a corpse open, prints what the filter takes and leaves, and why. Also /bl pickup." })
 

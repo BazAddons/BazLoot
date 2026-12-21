@@ -4,10 +4,8 @@
 --
 -- Hiding the window outright would close the loot (its OnHide calls
 -- CloseLoot), so instead it is simply never told to open. BazLoot watches
--- the loot events itself and hands LOOT_OPENED back to the window only
--- when it is needed: when you are looting by hand, or when something could
--- not be picked up - a full bag, an item waiting on a group roll, a locked
--- slot. You can never be left unable to reach your loot.
+-- the loot events itself. In hidden mode a full bag can still bring up
+-- the swap prompt, but must never trigger Blizzard's loot window.
 --
 -- Instant loot takes everything the moment the game has the loot ready
 -- (LOOT_READY), instead of waiting for the window and the game's own
@@ -26,6 +24,7 @@ local SLOT_ITEM = (Enum and Enum.LootSlotType and Enum.LootSlotType.Item) or 1
 local lootOpen, session, handled = false, 0, false
 
 local function OpenBlizzard(autoLoot, fromItem)
+    if Setting("lootWindow") == "hide" then return end
     local frame = Blizzard()
     local handler = frame and frame:GetScript("OnEvent")
     if handler and not frame:IsShown() then handler(frame, "LOOT_OPENED", autoLoot, fromItem) end
@@ -164,11 +163,8 @@ function LootWindow:Handle(autoLoot, fromItem)
         tried = TakeAll(false)
     end
 
-    -- A moment later: anything we tried to take that is still here needs
-    -- the window (a full bag, a roll, a confirmation, a locked slot).
-    -- Whatever the filter left either stays behind or is shown. With the
-    -- bags-full filter, an item that did not fit waits for the swap prompt
-    -- if it is worth more than your junk, and is filtered if it is not.
+    -- This check precedes Swap's delayed scan. Keep the loot session
+    -- alive for that scan even if auto-loot bypassed the pickup filter.
     C_Timer.After(Setting("instantLoot") and 0.3 or 0.5, function()
         if not lootOpen or session ~= mine then return end
         local stuck, leftover, waiting = false, false, false
@@ -190,10 +186,11 @@ function LootWindow:Handle(autoLoot, fromItem)
             end
         end
         if filtering then LootWindow:ReportLeft(skipped) end
-        if stuck then
-            if mode ~= "show" then OpenBlizzard(false, fromItem) end
-        elseif waiting then
+        local pendingSwap = stuck and Setting("swapEnabled") and host.Junk.FreeSlots() == 0
+        if waiting or host.Swap.busy or pendingSwap then
             LootWindow.waiting = mine
+        elseif stuck and mode ~= "hide" then
+            if mode ~= "show" then OpenBlizzard(false, fromItem) end
         else
             LootWindow:Finish(mode, leftover, filtering, fromItem)
         end
@@ -202,7 +199,7 @@ end
 
 -- Close the loot, or show what the filter left if you asked to see it.
 function LootWindow:Finish(mode, leftover, filtering, fromItem)
-    if leftover and Setting("pickupLeftover") == "window" then
+    if mode ~= "hide" and leftover and Setting("pickupLeftover") == "window" then
         if mode ~= "show" then OpenBlizzard(false, fromItem) end
     elseif mode ~= "show" or filtering then
         CloseLoot()

@@ -187,7 +187,7 @@ host:RegisterUserGuide(host.name, {
                     { "Hide it and pick up everything", "Every corpse, chest and node is looted for you with no window at all, so the popups are all you see. The default." },
                 } },
                 { type = "paragraph", text = "{setting:instantLoot}, on by default, takes the loot the moment the game has it ready, instead of waiting for the window. A corpse empties as soon as you click it." },
-                { type = "note", style = "info", text = "If anything cannot be picked up (a full bag, a group roll, or an item that needs confirming) the window opens so you can deal with it." },
+                { type = "note", style = "info", text = "With **Hide it and pick up everything**, full bags can trigger a swap without opening the game window. To pick up a remaining item by hand, choose **Show it as normal** and loot again." },
             },
         },
 
@@ -209,7 +209,7 @@ host:RegisterUserGuide(host.name, {
                     "{setting:pickupAlways} and {setting:pickupNever} lists: item names or IDs, separated by commas. {setting:pickupNever} beats every other rule, and applies in both modes.",
                 } },
                 { type = "h3", text = "Knowing what was left" },
-                { type = "paragraph", text = "{setting:pickupFloat} floats a small word up when something is left behind. {setting:pickupReport} names each item and why. {setting:pickupLeftover} can stay on the corpse, or show in the loot window." },
+                { type = "paragraph", text = "{setting:pickupFloat} floats a small word up when something is left behind. {setting:pickupReport} names each item and why. When the game window is allowed, {setting:pickupLeftover} lets you review filtered items there." },
                 { type = "paragraph", text = "With a corpse open, {setting:pickupExplain} (or **/bl pickup**) prints what the filter takes and leaves, and why." },
                 { type = "note", style = "warning", text = "While the filter is on, BazLoot does the auto-looting, so the game's own Auto Loot setting is switched off. It comes back when you turn the filter off. Hold **Shift** as you loot to take everything anyway." },
             },

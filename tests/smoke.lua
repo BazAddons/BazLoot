@@ -186,7 +186,7 @@ BazLoot:Set("lootWindow", "hide")
 Loot(false, { true, true, true })
 check(#TestLooted == 3 and LootFrame.openedCount == 0 and TestClosed == 1, "hide mode loots everything without the window")
 Loot(false, { true, "stuck" })
-check(LootFrame.openedCount == 1, "stuck slot falls back to the window")
+check(LootFrame.openedCount == 0 and TestClosed == 1, "hidden mode never opens for stuck loot")
 BazLoot:Set("lootWindow", "show")
 check(LootFrame.events.LOOT_OPENED, "window registered again")
 -- Pickup filter: the game's auto loot set aside, rules decide each slot.
@@ -208,7 +208,11 @@ check(#TestLooted == 2 and TestLootSlots[1] == false and TestLootSlots[4] == fal
 check(TestLootSlots[2] == true and TestLootSlots[3] == true and TestClosed == 1 and LootFrame.openedCount == 0, "leaves the rest on the corpse")
 BazLoot:Set("pickupLeftover", "window")
 Loot(false, { true, true, true, true })
-check(LootFrame.openedCount == 1, "or shows what was left")
+check(LootFrame.openedCount == 0 and TestClosed == 1, "hidden mode overrides leftover window")
+BazLoot:Set("lootWindow", "hideAuto")
+Loot(false, { true, true, true, true })
+check(LootFrame.openedCount == 1, "explicit leftover window when allowed")
+BazLoot:Set("lootWindow", "hide")
 Loot(true, { true, true, true, true })
 check(#TestLooted == 4, "shift takes everything")
 BazLoot:Set("pickupQuality", 0)
@@ -328,6 +332,29 @@ TestAdvance(1)
 check(not swapPrompt:IsShown(), "no swap when the junk is worth more")
 TestFire("LOOT_CLOSED")
 check(BazLoot._optionsTables["BazLoot-Bags"].func().args.swapEnabled, "swap settings build")
+
+-- The stuck-slot timer runs before the swap scan, even without a filter.
+BazLoot:Set("lootWindow", "hide")
+for _, auto in ipairs({ false, true }) do
+    for _, instant in ipairs({ false, true }) do
+        BazLoot:Set("instantLoot", instant)
+        LootFrame.shown, LootFrame.openedCount, TestClosed = false, 0, 0
+        TestSlotInfo = {
+            { name = "Lionheart Helm", quality = 4, link = "|Hitem:12345|h[Lionheart Helm]|h" },
+            { type = 2 },
+        }
+        TestLootSlots = { "stuck", "stuck" }
+        TestFire("LOOT_READY", auto, false)
+        TestFire("LOOT_OPENED", auto, false)
+        TestAdvance(0.55)
+        check(TestClosed == 0 and LootFrame.openedCount == 0, "keep loot open for pending swap")
+        TestAdvance(0.2)
+        check(swapPrompt:IsShown() and LootFrame.openedCount == 0, "only the swap card opens")
+        swapPrompt:GetScript("OnClick")(swapPrompt, "RightButton")
+        check(not swapPrompt:IsShown() and TestClosed == 1 and LootFrame.openedCount == 0, "skip without reopening")
+        TestFire("LOOT_CLOSED")
+    end
+end
 
 -- Bags-full filter: what fits a swap waits for the prompt, the rest is filtered.
 BazLoot:Set("pickupFilter", true)
