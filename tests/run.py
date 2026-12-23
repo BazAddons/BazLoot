@@ -34,3 +34,5 @@ lua.execute((ROOT / "tests/notifications.lua").read_text(encoding="utf-8"))
 binding = ElementTree.parse(ROOT / "Bindings.xml").find("Binding[@name='BAZLOOT_SWAP']")
 assert binding is not None and binding.text
 lua.execute((ROOT / "tests/swap.lua").read_text(encoding="utf-8"), binding.text)
+
+lua.execute((ROOT / "tests/upgrades.lua").read_text(encoding="utf-8"))

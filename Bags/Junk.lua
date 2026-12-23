@@ -165,28 +165,8 @@ local function MarkBlizzard(button, on)
     ShowGlow(button, on)
 end
 
-local function EachBlizzardFrame(fn)
-    if ContainerFrameCombinedBags then fn(ContainerFrameCombinedBags) end
-    local frames = ContainerFrameContainer and ContainerFrameContainer.ContainerFrames
-    for _, frame in ipairs(frames or {}) do fn(frame) end
-end
-
-local function UpdateBlizzardFrame(frame)
-    if not frame.EnumerateValidItems or not frame:IsShown() then return end
-    for _, button in frame:EnumerateValidItems() do
-        if button.GetBagID then
-            MarkBlizzard(button, Junk:Is(button:GetBagID(), button:GetID()))
-        end
-    end
-end
-
-local hooked = {}
-local function HookBlizzard()
-    EachBlizzardFrame(function(frame)
-        if hooked[frame] or not frame.UpdateItems then return end
-        hooked[frame] = true
-        hooksecurefunc(frame, "UpdateItems", UpdateBlizzardFrame)
-    end)
+function Junk:MarkButton(button, bag, slot)
+    MarkBlizzard(button, self:Is(bag, slot))
 end
 
 ---------------------------------------------------------------------------
@@ -236,7 +216,7 @@ end
 
 function Junk:Refresh()
     cheapest = self:Scan()
-    EachBlizzardFrame(UpdateBlizzardFrame)
+    host:RefreshBagButtons()
     if Junk.baganator and Baganator.API.RequestItemButtonsRefresh then
         Baganator.API.RequestItemButtonsRefresh()
     end
@@ -268,7 +248,6 @@ local function OnTooltip(tooltip)
 end
 
 host:OnInitialize(function()
-    HookBlizzard()
     RegisterBaganator()
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum.TooltipDataType then
         TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltip)
@@ -281,7 +260,6 @@ host:OnInitialize(function()
         if event == "GET_ITEM_INFO_RECEIVED" and not Junk.waiting then return end
         if event == "ADDON_LOADED" then
             if arg == "Baganator" then RegisterBaganator() end
-            HookBlizzard()
             return
         end
         Soon()

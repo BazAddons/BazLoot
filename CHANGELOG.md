@@ -1,4 +1,5 @@
-# BazLoot v010
+# BazLoot v011
 
-- You can drag the game’s Settings window by its title bar and click it to bring it to the front.
-- Fixed an error that could appear when opening the Character window or hovering over health and power bars.
+- Green arrows now mark usable gear with a higher item level in Blizzard’s combined and separate bags, even without BazBags. Hover over an item to see the item-level comparison.
+- You can turn the arrows on or off under **BazLoot → Bags → Mark upgrades**. Your previous BazBags preference carries over when both addons are installed.
+- Fixed weaker one-handed weapons showing as upgrades for characters who cannot dual-wield.

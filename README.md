@@ -6,6 +6,8 @@ Beautiful, animated loot popups for World of Warcraft: Forever.
 
 ## Features
 
+- Green arrows mark usable higher-item-level gear in Blizzard bags and BazBags. Toggle them under **BazLoot > Bags > Mark upgrades**.
+
 - Popups for items you loot, items your group loots, money (looted, sold, mail, quest rewards, trades) and currencies.
 - Styles: Glass, Dark panel, Quality ribbon, Minimal. Tint, opacity, quality borders, accent stripe, drop shadow, countdown bar.
 - Motion: slide, rise, drop, pop, zoom or fade in; smooth, springy, elastic or bouncy; fade, slide, shrink or float away.

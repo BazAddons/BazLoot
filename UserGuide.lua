@@ -21,7 +21,7 @@ host:RegisterUserGuide(host.name, {
                     { "Animation", "How popups arrive and leave, and effects by rarity." },
                     { "Filters", "Which items, money and currencies get a popup." },
                     { "Looting", "The loot window, instant loot, the pickup filter and quest rewards." },
-                    { "Bags", "The cheapest junk mark and the swap prompt." },
+                    { "Bags", "Gear upgrades, the cheapest junk mark and the swap prompt." },
                     { "World", "Sparkles on herbs, ore, quest objects and chests." },
                     { "Sound", "Sounds for the finds worth hearing about." },
                 } },
@@ -225,8 +225,9 @@ host:RegisterUserGuide(host.name, {
         },
 
         {
-            title = "Full bags: the cheapest junk",
+            title = "Bag indicators",
             blocks = {
+                { type = "paragraph", text = "Turn on {setting:upgradeArrows} to mark usable gear with a higher item level in Blizzard bags or BazBags. Hover over the green arrow’s item to compare item levels. Check the stats before equipping it." },
                 { type = "paragraph", text = "When your bags fill up, BazLoot marks your cheapest junk: the gray item whose whole stack sells for the least. Delete or sell that one first." },
                 { type = "paragraph", text = "The mark shows in the game's bags and in Baganator, and the item's tooltip says how little it is worth." },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {

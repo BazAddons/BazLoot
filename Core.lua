@@ -21,6 +21,9 @@ BazLoot = private.BazHost:Create({
     keep = { "lootWindowMigrated", "foreverFrameMigrated", "trimSizeMigrated", "scaleMigrated",
         "bgOpacityMigrated", "cvarBackup", "lootCVarBackup" },
     migrate = function(db)
+        if db.upgradeArrows == nil and BazBagsDB and type(BazBagsDB.upgradeArrows) == "boolean" then
+            db.upgradeArrows = BazBagsDB.upgradeArrows
+        end
         -- The Forever style's first frame was the loot alert art; copper trim
         -- replaced it as the default, so move anyone still on the old one.
         if not db.foreverFrameMigrated then

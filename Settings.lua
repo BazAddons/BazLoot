@@ -333,7 +333,11 @@ Add("sound", "soundChannel", "Volume channel", "select", "Master", {
 Button("sound", "testSound", "Play the epic sound", function() Media.PlaySound(host:Get("soundRare")) end, { disabled = Off("sound") })
 
 ---------------------------------------------------------------------------
--- Bags: the cheapest junk
+-- Bag indicators
+Section("upgrades", "Gear upgrades", 54)
+Add("upgrades", "upgradeArrows", "Mark upgrades", "toggle", true, {
+    desc = "Show a green arrow on usable gear with a higher item level than your equipped item in Blizzard bags and BazBags. This compares item levels only."
+})
 ---------------------------------------------------------------------------
 
 local function NoJunk() return not host:Get("junkMarker") end
